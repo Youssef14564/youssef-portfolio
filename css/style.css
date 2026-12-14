@@ -1636,6 +1636,9 @@ ul, ol {
 
 .certifications-container {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
 }
 
 .certification-card {
@@ -1706,6 +1709,17 @@ ul, ol {
   transform-origin: center center;
 }
 
+/* Landscape Certificate Card Modifier (Preserves natural wide aspect ratio) */
+.certification-card--landscape .cert-card-grid {
+  grid-template-columns: 340px 1fr;
+}
+
+.certification-card--landscape .cert-preview-col,
+.certification-card--landscape .cert-thumbnail-wrapper,
+.certification-card--landscape .cert-thumbnail-img {
+  max-width: 340px;
+}
+
 .cert-thumbnail-wrapper:hover .cert-thumbnail-img,
 .cert-thumbnail-wrapper:focus-visible .cert-thumbnail-img {
   transform: scale(1.03);
@@ -1757,6 +1771,10 @@ ul, ol {
   backdrop-filter: blur(4px);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   pointer-events: none;
+}
+
+.cert-ribbon-completion {
+  background: rgba(2, 132, 199, 0.92);
 }
 
 /* Certificate Code Box */
@@ -2030,6 +2048,12 @@ ul, ol {
 
 .cert-actions-row .btn {
   transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), color var(--transition-fast);
+}
+
+.cert-actions-row .btn-external {
+  padding: 0.75rem 1.35rem;
+  font-size: 0.95rem;
+  border-radius: var(--radius-md);
 }
 
 .cert-actions-row .btn:hover {
@@ -2835,12 +2859,17 @@ ul, ol {
   border-top: 1px solid var(--border-subtle);
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 1rem;
 }
 
 /* Certificate Lightbox Modal Specifics */
 .modal-cert-card {
   max-width: 820px;
+}
+
+.modal-cert-card--landscape {
+  max-width: 900px;
 }
 
 .modal-cert-body {
@@ -2855,6 +2884,7 @@ ul, ol {
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-shrink: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -2862,14 +2892,34 @@ ul, ol {
   overflow: hidden;
 }
 
+.cert-image-full-wrapper picture {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+}
+
 .cert-image-full {
   display: block;
+  width: auto;
   max-width: 100%;
   height: auto;
   max-height: 55vh;
   object-fit: contain;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-md);
+}
+
+.cert-image-full--landscape {
+  max-height: 60vh;
+}
+
+.modal-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .cert-modal-meta-grid {
@@ -3009,7 +3059,8 @@ ul, ol {
     padding: 2.75rem 2rem;
   }
 
-  .cert-card-grid {
+  .cert-card-grid,
+  .certification-card--landscape .cert-card-grid {
     grid-template-columns: 1fr;
     gap: 1.75rem;
     padding: 1.75rem;
@@ -3019,6 +3070,17 @@ ul, ol {
     max-width: 320px;
     margin: 0 auto;
     width: 100%;
+  }
+
+  .certification-card--landscape .cert-preview-col {
+    max-width: 440px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .certification-card--landscape .cert-thumbnail-wrapper,
+  .certification-card--landscape .cert-thumbnail-img {
+    max-width: 100%;
   }
 }
 
@@ -3168,6 +3230,28 @@ ul, ol {
     width: 100%;
     justify-content: center;
   }
+
+  .modal-overlay {
+    padding: 0.85rem;
+  }
+
+  .modal-card {
+    max-height: 92vh;
+  }
+
+  .modal-cert-body {
+    padding: 1.25rem;
+    gap: 1.15rem;
+  }
+
+  .modal-footer {
+    justify-content: stretch;
+  }
+
+  .modal-footer .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 480px) {
@@ -3226,7 +3310,8 @@ ul, ol {
     padding: 1.25rem;
   }
 
-  .cert-preview-col {
+  .cert-preview-col,
+  .certification-card--landscape .cert-preview-col {
     max-width: 100%;
   }
 
@@ -3236,5 +3321,24 @@ ul, ol {
 
   .cert-topics-wrapper {
     padding: 1rem;
+  }
+
+  .cert-ribbon-badge {
+    top: 0.5rem;
+    right: 0.5rem;
+    font-size: 0.625rem;
+    padding: 0.16rem 0.45rem;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
   }
 }

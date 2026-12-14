@@ -267,6 +267,12 @@
     targetModal.removeAttribute('hidden');
     document.body.style.overflow = 'hidden';
 
+    // Reset modal body scroll position so content always opens from the top
+    const modalBody = targetModal.querySelector('.modal-body');
+    if (modalBody) {
+      modalBody.scrollTop = 0;
+    }
+
     // Focus the close button inside modal
     const closeBtn = targetModal.querySelector('.modal-close-btn');
     if (closeBtn) {
@@ -307,13 +313,16 @@
         closeModal(modal);
       });
     });
+  });
 
-    // Keyboard trap / Escape support
-    modal.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        closeModal(modal);
+  // Global Escape key support for any open modal
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      const openModalEl = document.querySelector('.modal-overlay:not([hidden])');
+      if (openModalEl) {
+        closeModal(openModalEl);
       }
-    });
+    }
   });
 
   // --------------------------------------------------------------------------
@@ -370,37 +379,49 @@
   }
 
   // --------------------------------------------------------------------------
-  // 8b. Copy Certificate Code to Clipboard
+  // 8b. Copy Certificate Codes / IDs to Clipboard (Shared)
   // --------------------------------------------------------------------------
-  const copyCertBtn = document.getElementById('copy-cert-code');
-  const CERT_CODE = 'ICT20261024015953';
+  const copyCertButtons = document.querySelectorAll('.btn-copy-code');
 
-  if (copyCertBtn) {
-    copyCertBtn.addEventListener('click', function () {
-      const copyTextSpan = copyCertBtn.querySelector('.copy-code-text');
+  copyCertButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const codeBox = btn.closest('.cert-code-box');
+      const codeEl = codeBox ? codeBox.querySelector('.code-value') : null;
+      const codeText =
+        btn.getAttribute('data-copy-value') ||
+        (codeEl ? codeEl.textContent.trim() : '');
+
+      if (!codeText) return;
+
+      const copyTextSpan = btn.querySelector('.copy-code-text');
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard
-          .writeText(CERT_CODE)
+          .writeText(codeText)
           .then(function () {
-            handleCertCopySuccess(copyCertBtn, copyTextSpan);
+            handleCertCopySuccess(btn, copyTextSpan);
           })
           .catch(function () {
-            fallbackCertCopy(CERT_CODE, copyCertBtn, copyTextSpan);
+            fallbackCertCopy(codeText, btn, copyTextSpan);
           });
       } else {
-        fallbackCertCopy(CERT_CODE, copyCertBtn, copyTextSpan);
+        fallbackCertCopy(codeText, btn, copyTextSpan);
       }
     });
-  }
+  });
 
   function handleCertCopySuccess(btn, textSpan) {
     btn.classList.add('copied');
     if (textSpan) textSpan.textContent = 'Copied!';
 
-    setTimeout(function () {
+    if (btn._copyTimeout) {
+      clearTimeout(btn._copyTimeout);
+    }
+
+    btn._copyTimeout = setTimeout(function () {
       btn.classList.remove('copied');
       if (textSpan) textSpan.textContent = 'Copy';
+      btn._copyTimeout = null;
     }, 2500);
   }
 
